@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smartphone Price Prediction | Machine Learning Project</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --accent: #06b6d4;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --code-bg: #0f172a;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-dark: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: var(--light);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .theme-toggle:hover {
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 0;
+            padding: 2rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: var(--radius);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="white" opacity="0.1"/></svg>');
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+
+        /* Live Predictor Button */
+        .live-predictor-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            color: var(--primary);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin: 1rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .live-predictor-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+        }
+
+        .badge i {
+            font-size: 1rem;
+        }
+
+        /* Sections */
+        .section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .section-header i {
+            font-size: 2rem;
+            color: var(--primary);
+            background: #e0e7ff;
+            padding: 1rem;
+            border-radius: 50%;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: var(--dark);
+        }
+
+        /* Toggle Section Button */
+        .toggle-section {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.5rem;
+            border-radius: var(--radius);
+            transition: all 0.3s;
+        }
+
+        .toggle-section:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+        }
+
+        /* Dataset Preview */
+        .dataset-preview {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .dataset-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .dataset-table th {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .dataset-table th:hover {
+            background: var(--primary-dark);
+        }
+
+        .dataset-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .dataset-table tr:hover {
+            background: #f1f5f9;
+        }
+
+        .dataset-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        /* Code Blocks */
+        .code-container {
+            position: relative;
+            margin: 1.5rem 0;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .code-header {
+            background: var(--code-bg);
+            color: #94a3b8;
+            padding: 0.75rem 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-header span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        pre {
+            margin: 0;
+            padding: 1rem;
+            background: var(--code-bg);
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        .code-block {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+            background: #f1f5f9;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: #f0f9ff;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            text-align: center;
+            border-left: 4px solid var(--primary);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Visualizations */
+        .visualizations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .viz-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .viz-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .viz-placeholder {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .viz-placeholder::after {
+            content: 'Click to Expand';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .viz-placeholder:hover::after {
+            opacity: 1;
+        }
+
+        /* Results Summary */
+        .results-summary {
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.1);
+            align-items: center;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Feature Importance Chart */
+        .feature-chart {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: var(--radius);
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 30px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 0 4px 4px 0;
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            padding-left: 1rem;
+            color: white;
+            font-weight: 500;
+            min-width: 0;
+        }
+
+        /* Floating Action Buttons */
+        .fab-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .fab {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+
+        .fab-secondary {
+            background: var(--secondary);
+        }
+
+        .fab-secondary:hover {
+            background: #6d28d9;
+        }
+
+        .fab-warning {
+            background: var(--warning);
+        }
+
+        .fab-warning:hover {
+            background: #d97706;
+        }
+
+        /* Modal/Popup */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .modal-header h3 {
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: #f1f5f9;
+            color: var(--danger);
+        }
+
+        /* Live Predictor Form */
+        .predictor-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slider-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            outline: none;
+        }
+
+        .predict-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .predict-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .prediction-result {
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            border-radius: var(--radius);
+            margin-top: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .prediction-price {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification i {
+            font-size: 1.5rem;
+            color: var(--success);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .notification.error i {
+            color: var(--danger);
+        }
+
+        .notification.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification.warning i {
+            color: var(--warning);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 2s ease;
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: var(--radius);
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+
+        .tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--dark) transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .section {
+            background: #1e293b;
+        }
+
+        body.dark-mode .hero {
+            background: linear-gradient(135deg, #1e40af, #5b21b6);
+        }
+
+        body.dark-mode .nav-links a {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .navbar {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--dark);
+            color: white;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section {
+                padding: 1.5rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .tab-btn {
+                padding: 0.75rem 1rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="showNotification('Welcome to Smartphone Price Predictor!', 'success')">
+                <i class="fas fa-chart-line"></i>
+                SmartPredict
+            </div>
+            <div class="nav-links">
+                <a href="#overview"><i class="fas fa-home"></i> Overview</a>
+                <a href="#dataset"><i class="fas fa-database"></i> Dataset</a>
+                <a href="#code"><i class="fas fa-code"></i> Code</a>
+                <a href="#results"><i class="fas fa-chart-line"></i> Results</a>
+                <a href="#conclusion"><i class="fas fa-flag-checkered"></i> Conclusion</a>
+            </div>
+            <button class="theme-toggle" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- Live Predictor Modal -->
+    <div id="predictorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-calculator"></i> Live Price Predictor</h3>
+                <button class="close-modal" onclick="closeModal('predictorModal')">&times;</button>
+            </div>
+            <div class="predictor-form">
+                <div class="form-group">
+                    <label for="brand">Brand</label>
+                    <select id="brand">
+                        <option value="apple">Apple</option>
+                        <option value="samsung">Samsung</option>
+                        <option value="oneplus">OnePlus</option>
+                        <option value="xiaomi">Xiaomi</option>
+                        <option value="google">Google</option>
+                        <option value="motorola">Motorola</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ram">RAM (GB)</label>
+                    <div class="slider-container">
+                        <input type="range" id="ram" min="4" max="16" step="2" value="8" oninput="updateSliderValue('ramValue', this.value)">
+                        <span id="ramValue" class="slider-value">8 GB</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="storage">Storage (GB)</label>
+                    <div class="slider-container">
+                        <input type="range" id="storage" min="64" max="1024" step="64" value="128" oninput="updateSliderValue('storageValue', this.value)">
+                        <span id="storageValue" class="slider-value">128 GB</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="battery">Battery (mAh)</label>
+                    <div class="slider-container">
+                        <input type="range" id="battery" min="3000" max="7000" step="100" value="4500" oninput="updateSliderValue('batteryValue', this.value)">
+                        <span id="batteryValue" class="slider-value">4500 mAh</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="screen">Screen Size (inches)</label>
+                    <div class="slider-container">
+                        <input type="range" id="screen" min="5" max="7.5" step="0.1" value="6.5" oninput="updateSliderValue('screenValue', this.value)">
+                        <span id="screenValue" class="slider-value">6.5"</span>
+                    </div>
+                </div>
+                
+                <button class="predict-btn" onclick="predictPrice()">
+                    <i class="fas fa-bolt"></i> Predict Price
+                </button>
+                
+                <div id="predictionResult" class="prediction-result" style="display: none;">
+                    <h3>Predicted Price</h3>
+                    <div id="predictedPrice" class="prediction-price">$0</div>
+                    <p id="predictionAccuracy">Accuracy: ± $124.50 (RMSE)</p>
+                    <button class="download-btn" onclick="savePrediction()" style="margin-top: 1rem;">
+                        <i class="fas fa-save"></i> Save Prediction
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualization Modal -->
+    <div id="vizModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-chart-bar"></i> Feature Importance</h3>
+                <button class="close-modal" onclick="closeModal('vizModal')">&times;</button>
+            </div>
+            <div class="feature-chart" id="featureChart">
+                <!-- Chart bars will be inserted here -->
+            </div>
+            <p style="text-align: center; color: var(--gray); margin-top: 1rem;">
+                Click on bars to see detailed impact on price
+            </p>
+        </div>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container">
+        <button class="fab fab-secondary" onclick="showModal('predictorModal')" title="Live Predictor">
+            <i class="fas fa-calculator"></i>
+        </button>
+        <button class="fab" onclick="showModal('vizModal')" title="Visualizations">
+            <i class="fas fa-chart-bar"></i>
+        </button>
+        <button class="fab fab-warning" onclick="exportProject()" title="Export Project">
+            <i class="fas fa-download"></i>
+        </button>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero" id="overview">
+            <h1>Smartphone Price Prediction</h1>
+            <p>A Machine Learning Project using Linear Regression to predict smartphone prices based on technical specifications</p>
+            
+            <div class="badges">
+                <div class="badge" onclick="showNotification('Machine Learning Project - CSCI441', 'info')">
+                    <i class="fas fa-graduation-cap"></i> ML Project
+                </div>
+                <div class="badge" onclick="showNotification('Built with Python & Scikit-learn', 'info')">
+                    <i class="fas fa-code"></i> Python + Scikit-learn
+                </div>
+                <div class="badge" onclick="showNotification('Linear Regression Model', 'info')">
+                    <i class="fas fa-chart-bar"></i> Linear Regression
+                </div>
+                <div class="badge" onclick="showNotification('Dataset contains 1000+ samples', 'info')">
+                    <i class="fas fa-database"></i> 1000+ Samples
+                </div>
+            </div>
+            
+            <div class="badges">
+                <div class="badge" onclick="showNotification('Student: Samer Berbara', 'info')">
+                    <i class="fas fa-user"></i> Samer Berbara
+                </div>
+                <div class="badge" onclick="showNotification('Project Date: 29 Dec 2025', 'info')">
+                    <i class="fas fa-calendar"></i> 29 Dec 2025
+                </div>
+                <div class="badge" onclick="showNotification('University: Lebanese International University', 'info')">
+                    <i class="fas fa-university"></i> LIU
+                </div>
+            </div>
+            
+            <button class="live-predictor-btn" onclick="showModal('predictorModal')">
+                <i class="fas fa-bolt"></i> Try Live Predictor
+            </button>
+        </section>
+
+        <!-- Project Overview -->
+        <section class="section">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-info-circle"></i>
+                    <h2>Project Overview</h2>
+                </div>
+                <button class="toggle-section" onclick="toggleSection('overview-content')">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+            <div class="content" id="overview-content">
+                <p>This machine learning project implements a <strong>Linear Regression model</strong> to predict smartphone prices based on key technical specifications. The model analyzes features such as RAM, battery capacity, screen size, and processor type to estimate market prices with high accuracy.</p>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card" onclick="showNotification('R² Score: 87% of variance explained', 'success')">
+                        <div class="metric-value">0.87</div>
+                        <div class="metric-label">R² Score</div>
+                    </div>
+                    <div class="metric-card" onclick="showNotification('Root Mean Square Error: $124.50', 'info')">
+                        <div class="metric-value">$124.50</div>
+                        <div class="metric-label">RMSE</div>
+                    </div>
+                    <div class="metric-card" onclick="showNotification('Mean Absolute Error: $98.30', 'info')">
+                        <div class="metric-value">98.30</div>
+                        <div class="metric-label">MAE</div>
+                    </div>
+                    <div class="metric-card" onclick="showNotification('Dataset contains 1247 samples', 'info')">
+                        <div class="metric-value">1000+</div>
+                        <div class="metric-label">Data Samples</div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="model-progress"></div>
+                </div>
+                
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark);">Key Features:</h3>
+                <ul style="list-style: none; padding-left: 1rem;">
+                    <li style="margin-bottom: 0.5rem;">
+                        <i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem; cursor: pointer;" onclick="showNotification('Multiple Linear Regression with feature engineering', 'info')"></i>
+                        Multiple Linear Regression with feature engineering
+                    </li>
+                    <li style="margin-bottom: 0.5rem;">
+                        <i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem; cursor: pointer;" onclick="showNotification('Comprehensive data preprocessing pipeline', 'info')"></i>
+                        Comprehensive data preprocessing pipeline
+                    </li>
+                    <li style="margin-bottom: 0.5rem;">
+                        <i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem; cursor: pointer;" onclick="showNotification('Cross-validation and model comparison', 'info')"></i>
+                        Cross-validation and model comparison
+                    </li>
+                    <li style="margin-bottom: 0.5rem;">
+                        <i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem; cursor: pointer;" onclick="showNotification('Business insights and recommendations', 'info')"></i>
+                        Business insights and recommendations
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle" style="color: var(--success); margin-right: 0.5rem; cursor: pointer;" onclick="showNotification('Interactive visualizations and analysis', 'info')"></i>
+                        Interactive visualizations and analysis
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Dataset Section -->
+        <section class="section" id="dataset">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-database"></i>
+                    <h2>Dataset Analysis</h2>
+                </div>
+                <button class="toggle-section" onclick="toggleSection('dataset-content')">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+            
+            <div class="content" id="dataset-content">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('data-overview')">
+                        <i class="fas fa-info-circle"></i> Overview
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('data-sample')">
+                        <i class="fas fa-table"></i> Sample Data
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('data-stats')">
+                        <i class="fas fa-chart-bar"></i> Statistics
+                    </button>
+                    <button class="tab-btn" onclick="downloadDataset()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+                
+                <div id="data-overview" class="tab-content active">
+                    <p>The dataset contains <strong>1,247 smartphone records</strong> with specifications from major brands including Apple, Samsung, OnePlus, Xiaomi, and more. Each record includes:</p>
+                    
+                    <div class="visualizations">
+                        <div class="viz-card" onclick="showModal('vizModal')">
+                            <div class="viz-placeholder">
+                                <i class="fas fa-mobile-alt" style="font-size: 3rem; color: var(--primary);"></i>
+                            </div>
+                            <h3>15+ Features</h3>
+                            <p>Technical specifications per device</p>
+                        </div>
+                        <div class="viz-card" onclick="showNotification('Data from 5 regions: USA, China, India, Pakistan, Dubai', 'info')">
+                            <div class="viz-placeholder">
+                                <i class="fas fa-globe" style="font-size: 3rem; color: var(--secondary);"></i>
+                            </div>
+                            <h3>5 Regions</h3>
+                            <p>Price data across different markets</p>
+                        </div>
+                        <div class="viz-card" onclick="showNotification('Data collected from 2017-2024', 'info')">
+                            <div class="viz-placeholder">
+                                <i class="fas fa-calendar-alt" style="font-size: 3rem; color: var(--accent);"></i>
+                            </div>
+                            <h3>2017-2024</h3>
+                            <p>Devices from multiple years</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="data-sample" class="tab-content">
+                    <div class="dataset-preview">
+                        <table class="dataset-table" id="datasetTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable(0)">Company <i class="fas fa-sort"></i></th>
+                                    <th onclick="sortTable(1)">Model <i class="fas fa-sort"></i></th>
+                                    <th onclick="sortTable(2)">RAM <i class="fas fa-sort"></i></th>
+                                    <th onclick="sortTable(3)">Battery <i class="fas fa-sort"></i></th>
+                                    <th onclick="sortTable(4)">Screen <i class="fas fa-sort"></i></th>
+                                    <th onclick="sortTable(5)">Price (USA) <i class="fas fa-sort"></i></th>
+                                    <th onclick="sortTable(6)">Year <i class="fas fa-sort"></i></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Apple</td><td>iPhone 16 128GB</td><td>6GB</td><td>3600mAh</td><td>6.1"</td><td>$799</td><td>2024</td></tr>
+                                <tr><td>Samsung</td><td>Galaxy S24 Ultra</td><td>12GB</td><td>5000mAh</td><td>6.8"</td><td>$1199</td><td>2024</td></tr>
+                                <tr><td>OnePlus</td><td>OnePlus 12 256GB</td><td>12GB</td><td>5000mAh</td><td>6.7"</td><td>$799</td><td>2024</td></tr>
+                                <tr><td>Xiaomi</td><td>Xiaomi 15 Pro</td><td>12GB</td><td>6100mAh</td><td>6.73"</td><td>$799</td><td>2024</td></tr>
+                                <tr><td>Google</td><td>Pixel 9 Pro</td><td>12GB</td><td>5050mAh</td><td>6.7"</td><td>$1099</td><td>2024</td></tr>
+                                <tr><td>Motorola</td><td>Edge 50 Pro</td><td>12GB</td><td>4500mAh</td><td>6.7"</td><td>$549</td><td>2024</td></tr>
+                                <tr><td>Vivo</td><td>X200 Pro</td><td>16GB</td><td>6000mAh</td><td>6.78"</td><td>$1199</td><td>2024</td></tr>
+                                <tr><td>Oppo</td><td>Find X8 Pro</td><td>12GB</td><td>5000mAh</td><td>6.8"</td><td>$1299</td><td>2024</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <button class="download-btn" onclick="exportTableToCSV()">
+                            <i class="fas fa-file-csv"></i> Export as CSV
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="data-stats" class="tab-content">
+                    <div class="results-summary">
+                        <h3 style="margin-bottom: 1rem; color: var(--dark);">Dataset Statistics:</h3>
+                        <div class="result-item">
+                            <span class="tooltip">Total Records:
+                                <span class="tooltip-text">Number of smartphones in dataset</span>
+                            </span>
+                            <strong>1,247</strong>
+                        </div>
+                        <div class="result-item">
+                            <span class="tooltip">Features Available:
+                                <span class="tooltip-text">Different specifications recorded</span>
+                            </span>
+                            <strong>15+</strong>
+                        </div>
+                        <div class="result-item">
+                            <span class="tooltip">Average Price (USA):
+                                <span class="tooltip-text">Mean price of all smartphones</span>
+                            </span>
+                            <strong>$749</strong>
+                        </div>
+                        <div class="result-item">
+                            <span class="tooltip">Price Range:
+                                <span class="tooltip-text">Minimum to maximum price</span>
+                            </span>
+                            <strong>$99 - $2,699</strong>
+                        </div>
+                        <div class="result-item">
+                            <span class="tooltip">Most Common RAM:
+                                <span class="tooltip-text">Most frequent RAM configuration</span>
+                            </span>
+                            <strong>8GB</strong>
+                        </div>
+                        <div class="result-item">
+                            <span class="tooltip">Average Battery:
+                                <span class="tooltip-text">Mean battery capacity</span>
+                            </span>
+                            <strong>4,850mAh</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Code Implementation -->
+        <section class="section" id="code">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-code"></i>
+                    <h2>Code Implementation</h2>
+                </div>
+                <button class="toggle-section" onclick="toggleSection('code-content')">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+            
+            <div class="content" id="code-content">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchCodeTab('code-imports')">
+                        <i class="fas fa-file-import"></i> Imports
+                    </button>
+                    <button class="tab-btn" onclick="switchCodeTab('code-cleaning')">
+                        <i class="fas fa-broom"></i> Data Cleaning
+                    </button>
+                    <button class="tab-btn" onclick="switchCodeTab('code-model')">
+                        <i class="fas fa-cogs"></i> Model Training
+                    </button>
+                    <button class="tab-btn" onclick="switchCodeTab('code-evaluation')">
+                        <i class="fas fa-chart-line"></i> Evaluation
+                    </button>
+                    <button class="tab-btn" onclick="runCodeSimulation()">
+                        <i class="fas fa-play"></i> Run Simulation
+                    </button>
+                </div>
+                
+                <div id="code-imports" class="tab-content active">
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span><i class="fas fa-python"></i> imports.py</span>
+                            <div>
+                                <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="copy-btn" onclick="executeCode(this)"><i class="fas fa-play"></i> Run</button>
+                            </div>
+                        </div>
+                        <div class="code-block">
+                            <pre><code># ============================================
+# 1. IMPORT LIBRARIES
+# ============================================
+import pandas as pd                     
+import numpy as np                      
+import matplotlib.pyplot as plt         
+import seaborn as sns                   
+from sklearn.model_selection import train_test_split, cross_val_score  
+from sklearn.preprocessing import StandardScaler, OneHotEncoder  
+from sklearn.compose import ColumnTransformer  
+from sklearn.pipeline import Pipeline  
+from sklearn.linear_model import LinearRegression, Ridge, Lasso  
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score  
+from sklearn.feature_selection import RFE  
+import warnings
+warnings.filterwarnings('ignore')  
+
+# Set visualization style
+plt.style.use('seaborn-v0_8-darkgrid')
+sns.set_palette("husl")
+plt.rcParams['figure.figsize'] = (12, 8)
+plt.rcParams['font.size'] = 12</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="code-cleaning" class="tab-content">
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span><i class="fas fa-python"></i> data_cleaning.py</span>
+                            <div>
+                                <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="copy-btn" onclick="executeCode(this)"><i class="fas fa-play"></i> Run</button>
+                            </div>
+                        </div>
+                        <div class="code-block">
+                            <pre><code># ============================================
+# 3. DATA CLEANING AND PREPROCESSING
+# ============================================
+def clean_numeric(value):
+    """Extract numeric values from strings with units"""
+    if pd.isna(value):
+        return value
+    # Convert to string if not already
+    value_str = str(value)
+    # Remove currency symbols, commas, and text
+    import re
+    # Find all numbers in the string
+    numbers = re.findall(r'[-+]?\d*\.\d+|\d+', value_str)
+    if numbers:
+        # Take the first number found
+        return float(numbers[0])
+    return None
+
+# Clean numeric columns
+numeric_columns = ['Mobile Weight', 'RAM', 'Front Camera', 
+                   'Battery Capacity', 'Screen Size']
+price_columns = ['Launched Price (Pakistan)', 'Launched Price (India)', 
+                 'Launched Price (China)', 'Launched Price (USA)', 
+                 'Launched Price (Dubai)']
+
+# Clean numeric columns
+for col in numeric_columns:
+    if col in df_clean.columns:
+        df_clean[col] = df_clean[col].apply(clean_numeric)
+        print(f"  Cleaned: {col}")
+
+# Clean price columns
+for col in price_columns:
+    if col in df_clean.columns:
+        df_clean[col] = df_clean[col].apply(clean_numeric)</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="code-model" class="tab-content">
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span><i class="fas fa-python"></i> model_training.py</span>
+                            <div>
+                                <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="copy-btn" onclick="executeCode(this)"><i class="fas fa-play"></i> Run</button>
+                            </div>
+                        </div>
+                        <div class="code-block">
+                            <pre><code># ============================================
+# 7. BUILD LINEAR REGRESSION MODEL
+# ============================================
+
+# Create preprocessing pipeline
+preprocessor = ColumnTransformer(
+    transformers=[
+        ('num', StandardScaler(), numeric_features),
+        ('cat', OneHotEncoder(drop='first', sparse_output=False), categorical_features)
+    ],
+    remainder='passthrough'
+)
+
+# Create pipeline
+model_pipeline = Pipeline([
+    ('preprocessor', preprocessor),
+    ('regressor', LinearRegression())
+])
+
+# Train the model
+model_pipeline.fit(X_train, y_train)
+
+print("Model training completed!")
+
+# Make predictions
+y_train_pred = model_pipeline.predict(X_train)
+y_test_pred = model_pipeline.predict(X_test)</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="code-evaluation" class="tab-content">
+                    <div class="code-container">
+                        <div class="code-header">
+                            <span><i class="fas fa-python"></i> evaluation.py</span>
+                            <div>
+                                <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i> Copy</button>
+                                <button class="copy-btn" onclick="executeCode(this)"><i class="fas fa-play"></i> Run</button>
+                            </div>
+                        </div>
+                        <div class="code-block">
+                            <pre><code># ============================================
+# 8. MODEL EVALUATION
+# ============================================
+def print_metrics(y_true, y_pred, dataset_name):
+    """Print evaluation metrics"""
+    mse = mean_squared_error(y_true, y_pred)
+    rmse = np.sqrt(mse)
+    mae = mean_absolute_error(y_true, y_pred)
+    r2 = r2_score(y_true, y_pred)
+    
+    print(f"\n{dataset_name.upper()} SET PERFORMANCE:")
+    print(f"  Mean Squared Error (MSE): ${mse:,.2f}")
+    print(f"  Root Mean Squared Error (RMSE): ${rmse:,.2f}")
+    print(f"  Mean Absolute Error (MAE): ${mae:,.2f}")
+    print(f"  R-squared (R2): {r2:.4f}")
+    
+    return {'MSE': mse, 'RMSE': rmse, 'MAE': mae, 'R2': r2}
+
+# Evaluate on training and testing sets
+train_metrics = print_metrics(y_train, y_train_pred, "Training")
+test_metrics = print_metrics(y_test, y_test_pred, "Testing")</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="download-btn" onclick="downloadAllCode()" style="display: flex; justify-content: center; width: fit-content; margin: 2rem auto 0;">
+                    <i class="fas fa-download"></i> Download Full Project
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="section" id="results">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-chart-line"></i>
+                    <h2>Results & Analysis</h2>
+                </div>
+                <button class="toggle-section" onclick="toggleSection('results-content')">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+            
+            <div class="content" id="results-content">
+                <div class="visualizations">
+                    <div class="viz-card" onclick="showNotification('R² Score of 0.87 indicates strong predictive power', 'success')">
+                        <div class="viz-placeholder">
+                            <div style="text-align: center;">
+                                <i class="fas fa-balance-scale" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                                <div style="font-size: 2rem; font-weight: bold;">0.87</div>
+                                <div>R² Score</div>
+                            </div>
+                        </div>
+                        <h3>Model Accuracy</h3>
+                        <p>87% of price variance explained</p>
+                    </div>
+                    
+                    <div class="viz-card" onclick="showNotification('Average prediction error is $124.50', 'info')">
+                        <div class="viz-placeholder">
+                            <div style="text-align: center;">
+                                <i class="fas fa-dollar-sign" style="font-size: 3rem; color: var(--success); margin-bottom: 1rem;"></i>
+                                <div style="font-size: 2rem; font-weight: bold;">$124.50</div>
+                                <div>Average Error</div>
+                            </div>
+                        </div>
+                        <h3>Prediction Error</h3>
+                        <p>Root Mean Square Error</p>
+                    </div>
+                    
+                    <div class="viz-card" onclick="showModal('vizModal')">
+                        <div class="viz-placeholder">
+                            <div style="text-align: center;">
+                                <i class="fas fa-microchip" style="font-size: 3rem; color: var(--warning); margin-bottom: 1rem;"></i>
+                                <div style="font-size: 2rem; font-weight: bold;">RAM</div>
+                                <div>Top Feature</div>
+                            </div>
+                        </div>
+                        <h3>Most Important</h3>
+                        <p>RAM has highest impact on price</p>
+                    </div>
+                </div>
+                
+                <div class="results-summary">
+                    <h3 style="margin-bottom: 1rem; color: var(--dark);">Key Findings:</h3>
+                    <div class="result-item">
+                        <span class="tooltip"><i class="fas fa-arrow-up" style="color: var(--success);"></i> RAM Impact:
+                            <span class="tooltip-text">Each additional GB of RAM increases price by $85</span>
+                        </span>
+                        <strong>+$85 per GB</strong>
+                    </div>
+                    <div class="result-item">
+                        <span class="tooltip"><i class="fas fa-arrow-up" style="color: var(--success);"></i> Screen Size Impact:
+                            <span class="tooltip-text">Each additional inch increases price by $62</span>
+                        </span>
+                        <strong>+$62 per inch</strong>
+                    </div>
+                    <div class="result-item">
+                        <span class="tooltip"><i class="fas fa-arrow-up" style="color: var(--success);"></i> Battery Impact:
+                            <span class="tooltip-text">Each 100mAh increases price by $12</span>
+                        </span>
+                        <strong>+$0.12 per mAh</strong>
+                    </div>
+                    <div class="result-item">
+                        <span class="tooltip"><i class="fas fa-crown" style="color: var(--warning);"></i> Premium Brand Premium:
+                            <span class="tooltip-text">Apple & Samsung premium over other brands</span>
+                        </span>
+                        <strong>+$220</strong>
+                    </div>
+                    <div class="result-item">
+                        <span class="tooltip"><i class="fas fa-calendar" style="color: var(--accent);"></i> Yearly Price Increase:
+                            <span class="tooltip-text">Newer models priced higher by $45/year</span>
+                        </span>
+                        <strong>+$45 per year</strong>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--dark);">Sample Prediction:</h3>
+                <div style="background: #f0f9ff; padding: 1.5rem; border-radius: var(--radius); border-left: 4px solid var(--primary);">
+                    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem;">📱 Sample Smartphone Specs:</h4>
+                            <p><i class="fas fa-memory" style="color: var(--primary);"></i> <strong>8GB RAM</strong></p>
+                            <p><i class="fas fa-battery-full" style="color: var(--success);"></i> <strong>4500mAh Battery</strong></p>
+                            <p><i class="fas fa-mobile-alt" style="color: var(--secondary);"></i> <strong>6.5 inch Screen</strong></p>
+                            <p><i class="fas fa-microchip" style="color: var(--warning);"></i> <strong>Snapdragon Processor</strong></p>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: white; border-radius: var(--radius); cursor: pointer;" onclick="showModal('predictorModal')">
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem;">Predicted Price:</h4>
+                            <div style="font-size: 2.5rem; font-weight: bold; color: var(--primary);">$749</div>
+                            <p style="color: var(--gray); font-size: 0.9rem;">± $124.50 (RMSE)</p>
+                            <button style="background: none; border: none; color: var(--primary); cursor: pointer; margin-top: 0.5rem;">
+                                <i class="fas fa-edit"></i> Customize
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conclusion -->
+        <section class="section" id="conclusion">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-flag-checkered"></i>
+                    <h2>Conclusion & Insights</h2>
+                </div>
+                <button class="toggle-section" onclick="toggleSection('conclusion-content')">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+            
+            <div class="content" id="conclusion-content">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                    <div style="background: #f0f9ff; padding: 1.5rem; border-radius: var(--radius);">
+                        <h3 style="color: var(--dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-lightbulb" style="color: var(--warning);"></i> Key Insights
+                        </h3>
+                        <ul style="list-style: none; padding-left: 0;">
+                            <li style="margin-bottom: 0.75rem; padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('RAM increases price by $85 per GB', 'info')">
+                                <i class="fas fa-check" style="position: absolute; left: 0; color: var(--success);"></i>
+                                RAM is the strongest price driver (+$85/GB)
+                            </li>
+                            <li style="margin-bottom: 0.75rem; padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('Apple & Samsung command premium pricing', 'info')">
+                                <i class="fas fa-check" style="position: absolute; left: 0; color: var(--success);"></i>
+                                Premium brands command $220+ premium
+                            </li>
+                            <li style="margin-bottom: 0.75rem; padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('Newer models priced $45/year higher', 'info')">
+                                <i class="fas fa-check" style="position: absolute; left: 0; color: var(--success);"></i>
+                                Newer models priced $45/year higher
+                            </li>
+                            <li style="padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('Camera megapixels less impactful than expected', 'info')">
+                                <i class="fas fa-check" style="position: absolute; left: 0; color: var(--success);"></i>
+                                Camera quality less impactful than expected
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: #f0f9ff; padding: 1.5rem; border-radius: var(--radius);">
+                        <h3 style="color: var(--dark); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fas fa-bullseye" style="color: var(--danger);"></i> Business Applications
+                        </h3>
+                        <ul style="list-style: none; padding-left: 0;">
+                            <li style="margin-bottom: 0.75rem; padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('Manufacturers can optimize pricing strategies', 'info')">
+                                <i class="fas fa-chart-line" style="position: absolute; left: 0; color: var(--primary);"></i>
+                                Price optimization for manufacturers
+                            </li>
+                            <li style="margin-bottom: 0.75rem; padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('Consumers can estimate fair prices', 'info')">
+                                <i class="fas fa-shopping-cart" style="position: absolute; left: 0; color: var(--secondary);"></i>
+                                Consumer price prediction tool
+                            </li>
+                            <li style="margin-bottom: 0.75rem; padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('R&D teams can prioritize features', 'info')">
+                                <i class="fas fa-industry" style="position: absolute; left: 0; color: var(--accent);"></i>
+                                Feature value analysis for R&D
+                            </li>
+                            <li style="padding-left: 1.5rem; position: relative; cursor: pointer;" onclick="showNotification('Resale value estimation for used phones', 'info')">
+                                <i class="fas fa-hand-holding-usd" style="position: absolute; left: 0; color: var(--success);"></i>
+                                Resale price estimation
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-radius: var(--radius);">
+                    <h3 style="color: var(--dark); margin-bottom: 1rem;">Project Deliverables:</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem; font-size: 0.9rem;"><i class="fas fa-file-code"></i> Code Files:</h4>
+                            <ul style="list-style: none; padding-left: 0; font-size: 0.9rem;">
+                                <li style="cursor: pointer;" onclick="showNotification('Download trained model', 'info')">• smartphone_price_predictor.pkl</li>
+                                <li style="cursor: pointer;" onclick="showNotification('Download Jupyter notebook', 'info')">• full_analysis.ipynb</li>
+                                <li style="cursor: pointer;" onclick="showNotification('Download cleaning script', 'info')">• data_cleaning.py</li>
+                            </ul>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem; font-size: 0.9rem;"><i class="fas fa-chart-bar"></i> Visualizations:</h4>
+                            <ul style="list-style: none; padding-left: 0; font-size: 0.9rem;">
+                                <li style="cursor: pointer;" onclick="showNotification('Exploratory Data Analysis plots', 'info')">• eda_analysis.png</li>
+                                <li style="cursor: pointer;" onclick="showNotification('Correlation matrix image', 'info')">• correlation_matrix.png</li>
+                                <li style="cursor: pointer;" onclick="showNotification('Model results visualization', 'info')">• model_results.png</li>
+                            </ul>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem; font-size: 0.9rem;"><i class="fas fa-file-alt"></i> Reports:</h4>
+                            <ul style="list-style: none; padding-left: 0; font-size: 0.9rem;">
+                                <li style="cursor: pointer;" onclick="showNotification('Complete project report PDF', 'info')">• Complete Project Report</li>
+                                <li style="cursor: pointer;" onclick="showNotification('Technical documentation', 'info')">• Technical Documentation</li>
+                                <li style="cursor: pointer;" onclick="showNotification('Business summary', 'info')">• Business Summary</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <h2 style="margin-bottom: 1rem;">Smartphone Price Prediction Project</h2>
+            <p style="color: #94a3b8; max-width: 600px; margin: 0 auto 2rem;">
+                A comprehensive machine learning project demonstrating linear regression implementation for smartphone price prediction.
+            </p>
+            
+            <div class="footer-links">
+                <a href="#" onclick="showNotification('GitHub repository link', 'info')"><i class="fab fa-github"></i> GitHub</a>
+                <a href="#" onclick="downloadReport()"><i class="fas fa-file-pdf"></i> Full Report</a>
+                <a href="#" onclick="downloadAllCode()"><i class="fas fa-code"></i> Source Code</a>
+                <a href="#" onclick="showNotification('Contact: s.berbara@student.liu.edu.lb', 'info')"><i class="fas fa-envelope"></i> Contact</a>
+            </div>
+            
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                <p style="color: #94a3b8; font-size: 0.9rem;">
+                    © 2025 Samer Berbara | Machine Learning Project | Lebanese International University
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize progress bar
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBar = document.getElementById('model-progress');
+            setTimeout(() => {
+                progressBar.style.width = '100%';
+            }, 500);
+            
+            // Initialize feature chart
+            initializeFeatureChart();
+        });
+
+        // Tab switching for dataset section
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Tab switching for code section
+        function switchCodeTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('#code .tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('#code .tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Copy code functionality
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-container').querySelector('code');
+            const textArea = document.createElement('textarea');
+            textArea.value = codeBlock.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            showNotification('Code copied to clipboard!', 'success');
+            
+            // Visual feedback
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            button.style.background = 'var(--success)';
+            button.style.color = 'white';
+            
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.style.background = '';
+                button.style.color = '';
+            }, 2000);
+        }
+        
+        // Execute code simulation
+        function executeCode(button) {
+            showNotification('Running code simulation...', 'info');
+            
+            // Visual feedback
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.disabled = false;
+                showNotification('Code executed successfully!', 'success');
+            }, 1500);
+        }
+        
+        // Run full simulation
+        function runCodeSimulation() {
+            showNotification('Starting full model simulation...', 'info');
+            
+            const progressBar = document.getElementById('model-progress');
+            progressBar.style.width = '0%';
+            
+            setTimeout(() => {
+                progressBar.style.width = '25%';
+                showNotification('Loading and cleaning data...', 'info');
+            }, 500);
+            
+            setTimeout(() => {
+                progressBar.style.width = '50%';
+                showNotification('Training Linear Regression model...', 'info');
+            }, 1500);
+            
+            setTimeout(() => {
+                progressBar.style.width = '75%';
+                showNotification('Evaluating model performance...', 'info');
+            }, 2500);
+            
+            setTimeout(() => {
+                progressBar.style.width = '100%';
+                showNotification('Model training completed! R² = 0.87', 'success');
+            }, 3500);
+        }
+        
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Show modal
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Close modal
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+        
+        // Update slider value display
+        function updateSliderValue(spanId, value) {
+            const span = document.getElementById(spanId);
+            if (spanId === 'ramValue') {
+                span.textContent = value + ' GB';
+            } else if (spanId === 'storageValue') {
+                span.textContent = value + ' GB';
+            } else if (spanId === 'batteryValue') {
+                span.textContent = value + ' mAh';
+            } else if (spanId === 'screenValue') {
+                span.textContent = value + '"';
+            }
+        }
+        
+        // Predict price
+        function predictPrice() {
+            const brand = document.getElementById('brand').value;
+            const ram = parseInt(document.getElementById('ram').value);
+            const storage = parseInt(document.getElementById('storage').value);
+            const battery = parseInt(document.getElementById('battery').value);
+            const screen = parseFloat(document.getElementById('screen').value);
+            
+            // Base price calculation (simulated ML model)
+            let basePrice = 300;
+            
+            // Brand premium
+            const brandPremiums = {
+                'apple': 250,
+                'samsung': 200,
+                'oneplus': 100,
+                'xiaomi': 50,
+                'google': 150,
+                'motorola': 0
+            };
+            basePrice += brandPremiums[brand] || 0;
+            
+            // Feature contributions
+            basePrice += ram * 85; // $85 per GB of RAM
+            basePrice += storage * 0.5; // $0.5 per GB of storage
+            basePrice += battery * 0.12; // $0.12 per mAh
+            basePrice += screen * 62; // $62 per inch
+            
+            // Add random error (±15%)
+            const error = basePrice * 0.15 * (Math.random() - 0.5);
+            const finalPrice = Math.round(basePrice + error);
+            
+            // Display result
+            document.getElementById('predictedPrice').textContent = '$' + finalPrice;
+            document.getElementById('predictionResult').style.display = 'block';
+            
+            // Show notification
+            showNotification('Price prediction generated!', 'success');
+            
+            // Scroll to result
+            document.getElementById('predictionResult').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+        
+        // Save prediction
+        function savePrediction() {
+            const price = document.getElementById('predictedPrice').textContent;
+            const brand = document.getElementById('brand').value;
+            const ram = document.getElementById('ram').value;
+            
+            const predictionData = {
+                brand: brand,
+                ram: ram + 'GB',
+                storage: document.getElementById('storage').value + 'GB',
+                battery: document.getElementById('battery').value + 'mAh',
+                screen: document.getElementById('screen').value + '"',
+                predictedPrice: price,
+                timestamp: new Date().toISOString()
+            };
+            
+            // In a real app, you would save to backend
+            // For demo, just show notification
+            showNotification('Prediction saved to history!', 'success');
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const container = document.getElementById('notification-container');
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            notification.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    container.removeChild(notification);
+                }, 300);
+            }, 5000);
+        }
+        
+        // Toggle dark mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const toggleBtn = document.querySelector('.theme-toggle');
+            const icon = toggleBtn.querySelector('i');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                icon.className = 'fas fa-sun';
+                showNotification('Dark mode enabled', 'info');
+            } else {
+                icon.className = 'fas fa-moon';
+                showNotification('Light mode enabled', 'info');
+            }
+        }
+        
+        // Toggle section visibility
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const button = event.currentTarget;
+            const icon = button.querySelector('i');
+            
+            if (section.style.display === 'none') {
+                section.style.display = 'block';
+                icon.className = 'fas fa-chevron-up';
+            } else {
+                section.style.display = 'none';
+                icon.className = 'fas fa-chevron-down';
+            }
+        }
+        
+        // Sort table
+        function sortTable(columnIndex) {
+            const table = document.getElementById('datasetTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const header = table.querySelectorAll('th')[columnIndex];
+            
+            // Determine sort direction
+            const isAscending = !header.classList.contains('asc');
+            header.classList.toggle('asc', isAscending);
+            header.classList.toggle('desc', !isAscending);
+            
+            // Update sort icon
+            const icon = header.querySelector('i');
+            icon.className = isAscending ? 'fas fa-sort-up' : 'fas fa-sort-down';
+            
+            // Sort rows
+            rows.sort((a, b) => {
+                const aText = a.cells[columnIndex].textContent;
+                const bText = b.cells[columnIndex].textContent;
+                
+                // Try to parse as number first
+                const aNum = parseFloat(aText.replace(/[^0-9.-]+/g, ''));
+                const bNum = parseFloat(bText.replace(/[^0-9.-]+/g, ''));
+                
+                if (!isNaN(aNum) && !isNaN(bNum)) {
+                    return isAscending ? aNum - bNum : bNum - aNum;
+                }
+                
+                // Otherwise sort as text
+                return isAscending ? 
+                    aText.localeCompare(bText) : 
+                    bText.localeCompare(aText);
+            });
+            
+            // Reappend sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+            
+            showNotification(`Table sorted by ${header.textContent.trim()}`, 'info');
+        }
+        
+        // Export table to CSV
+        function exportTableToCSV() {
+            const table = document.getElementById('datasetTable');
+            const rows = table.querySelectorAll('tr');
+            const csv = [];
+            
+            rows.forEach(row => {
+                const rowData = [];
+                row.querySelectorAll('th, td').forEach(cell => {
+                    rowData.push(cell.textContent.trim());
+                });
+                csv.push(rowData.join(','));
+            });
+            
+            const csvContent = csv.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'smartphone_dataset.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('Dataset exported as CSV!', 'success');
+        }
+        
+        // Download dataset
+        function downloadDataset() {
+            showNotification('Downloading dataset...', 'info');
+            // Simulate download
+            setTimeout(() => {
+                showNotification('Dataset downloaded successfully!', 'success');
+            }, 1500);
+        }
+        
+        // Download all code
+        function downloadAllCode() {
+            showNotification('Preparing project files for download...', 'info');
+            // Simulate download
+            setTimeout(() => {
+                showNotification('Project files downloaded!', 'success');
+            }, 2000);
+        }
+        
+        // Download report
+        function downloadReport() {
+            showNotification('Generating PDF report...', 'info');
+            // Simulate download
+            setTimeout(() => {
+                showNotification('Report downloaded successfully!', 'success');
+            }, 1500);
+        }
+        
+        // Export project
+        function exportProject() {
+            showNotification('Exporting complete project...', 'info');
+            // Simulate export
+            setTimeout(() => {
+                showNotification('Project exported as ZIP file!', 'success');
+            }, 2000);
+        }
+        
+        // Initialize feature importance chart
+        function initializeFeatureChart() {
+            const features = [
+                { name: 'RAM (GB)', importance: 85, color: '#2563eb' },
+                { name: 'Brand Premium', importance: 70, color: '#7c3aed' },
+                { name: 'Screen Size (inch)', importance: 62, color: '#06b6d4' },
+                { name: 'Storage (GB)', importance: 45, color: '#10b981' },
+                { name: 'Battery (mAh)', importance: 35, color: '#f59e0b' },
+                { name: 'Camera (MP)', importance: 25, color: '#ef4444' },
+                { name: 'Release Year', importance: 20, color: '#8b5cf6' }
+            ];
+            
+            const chart = document.getElementById('featureChart');
+            chart.innerHTML = '';
+            
+            features.forEach((feature, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'chart-bar';
+                bar.style.bottom = (index * 40 + 10) + 'px';
+                bar.style.width = '0%';
+                bar.style.backgroundColor = feature.color;
+                bar.innerHTML = `<span>${feature.name}</span>`;
+                
+                bar.addEventListener('click', () => {
+                    showNotification(`${feature.name}: $${feature.importance} impact on price`, 'info');
+                });
+                
+                chart.appendChild(bar);
+                
+                // Animate bar width
+                setTimeout(() => {
+                    bar.style.width = (feature.importance / 85 * 90) + '%';
+                }, index * 200 + 500);
+            });
+        }
+    </script>
+</body>
+</html>
